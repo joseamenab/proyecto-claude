@@ -1,0 +1,312 @@
+<title>Catálogo MDF por Fabricante</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: herramienta de una columna — selector de fabricante, supuestos, resumen del plan, tabla comparativa, metodología */
+:root{
+  --bg:#F5F6F8; --surface:#FFFFFF; --sunken:#ECEEF3; --line:#D8DCE5;
+  --fg:#161A24; --muted:#5B6275; --accent:#2747D6; --accent-soft:#E3E8FF;
+  --good:#11804A; --good-soft:#DDF3E7; --warn:#A35E00; --warn-soft:#FCEFD8; --bad:#BC2B2B; --bad-soft:#FBE3E3;
+  --f-display:"Archivo","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10131B; --surface:#171B26; --sunken:#1E2331; --line:#2C3346;
+  --fg:#E8EAF1; --muted:#9AA1B5; --accent:#8EA2FF; --accent-soft:#232C55;
+  --good:#5BD394; --good-soft:#143425; --warn:#F2B35A; --warn-soft:#3A2A10; --bad:#FF8A8A; --bad-soft:#3D1A1C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10131B; --surface:#171B26; --sunken:#1E2331; --line:#2C3346;
+  --fg:#E8EAF1; --muted:#9AA1B5; --accent:#8EA2FF; --accent-soft:#232C55;
+  --good:#5BD394; --good-soft:#143425; --warn:#F2B35A; --warn-soft:#3A2A10; --bad:#FF8A8A; --bad-soft:#3D1A1C; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+h1,h2{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:800}
+h2{font-size:1.15rem;font-weight:600}
+.eyebrow{font-size:.74rem;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:600}
+.lede{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.row-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+.small{font-size:.82rem;color:var(--muted)}
+
+.vendors{display:flex;flex-wrap:wrap;gap:8px}
+.vendors button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;border-radius:999px;cursor:pointer;text-align:left}
+.vendors button small{display:block;font-size:.72rem;color:var(--muted)}
+.vendors button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.vendors button[aria-pressed="true"] small{color:var(--surface);opacity:.85}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:14px}
+label.field{display:grid;gap:4px;font-size:.8rem;color:var(--muted)}
+input,select{font:inherit;color:var(--fg);background:var(--sunken);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+input[type=number]{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{font:inherit;font-size:.85rem;border:0;background:var(--sunken);color:var(--muted);padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.kpi{background:var(--surface);padding:14px 16px;display:grid;gap:2px}
+.kpi .k{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi .v{font-family:var(--f-mono);font-size:1.25rem;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:.78rem;color:var(--muted)}
+.kpi.hl .v{color:var(--accent)}
+.alert{padding:10px 14px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-size:.88rem}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;font-size:.86rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:7px 12px;border-radius:7px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:1380px;font-size:.86rem}
+th,td{padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:right}
+thead th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--sunken);position:sticky;top:0}
+thead tr.grp th{text-align:center;border-bottom:0;padding-bottom:0}
+th.l,td.l{text-align:left}
+td.act,th.act{position:sticky;left:0;background:var(--surface);z-index:1;min-width:270px;max-width:300px;text-align:left;border-right:1px solid var(--line)}
+thead th.act{background:var(--sunken);z-index:2}
+td.act .name{font-weight:600}
+td.act .cat{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+td.act .desc{font-size:.78rem;color:var(--muted);margin-top:2px}
+td.act .pop{font-size:.74rem;color:var(--muted);margin-top:4px;border-top:1px dashed var(--line);padding-top:4px}
+td.act label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+td.act input[type=checkbox]{margin-top:4px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+tr.off td{opacity:.55}
+tr.off td.act{opacity:1}
+td input[type=number]{width:7.2rem;text-align:right;padding:5px 7px}
+td input.sm{width:4.6rem}
+td.be{background:var(--accent-soft)}
+td .sub{display:block;font-size:.74rem;color:var(--muted)}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.74rem;font-weight:600;white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+
+.method{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.method div{min-width:0}
+.formula{font-family:var(--f-mono);font-size:.82rem;background:var(--sunken);border-radius:6px;padding:8px 10px;margin:6px 0;overflow-x:auto;white-space:nowrap}
+.method p{margin:0;color:var(--muted);font-size:.86rem}
+.toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:.86rem}
+@media (prefers-reduced-motion:no-preference){.btn,.vendors button{transition:background .15s,border-color .15s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Fondos de Desarrollo de Mercado · Canal TI</div>
+    <h1>Catálogo MDF por Fabricante</h1>
+    <p class="lede">Elige un fabricante, ajusta sus condiciones de margen y reembolso, y revisa cuántas ventas necesita cada actividad para que la empresa recupere su inversión. Las cifras iniciales son supuestos de ejemplo: reemplázalas con tus acuerdos reales.</p>
+  </header>
+
+  <section class="panel">
+    <div class="row-head"><h2>Fabricante</h2><span class="small">Tus cambios se guardan en este navegador.</span></div>
+    <div class="vendors" id="vendors" style="margin-top:12px"></div>
+    <div class="params">
+      <label class="field">Margen bruto promedio (%)<input type="number" id="p-margin" step="0.5" min="0"></label>
+      <label class="field">Ticket promedio por venta (MXN)<input type="number" id="p-ticket" step="5000" min="0"></label>
+      <label class="field">MDF reembolsa del costo externo (%)<input type="number" id="p-mdf" step="5" min="0" max="100"></label>
+      <label class="field">Fondo MDF asignado al trimestre (MXN)<input type="number" id="p-fund" step="10000" min="0"></label>
+      <div class="field" style="display:grid;gap:4px;font-size:.8rem;color:var(--muted)">Escenario de reembolso
+        <div class="seg" id="scenario">
+          <button type="button" data-s="mdf" aria-pressed="true">MDF aprobado</button>
+          <button type="button" data-s="sin" aria-pressed="false">Sin reembolso</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:grid;gap:10px">
+    <div class="row-head"><h2 id="sum-title">Plan seleccionado</h2><span class="small" id="sum-count"></span></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="alert" id="fund-alert" hidden></div>
+  </section>
+
+  <section style="display:grid;gap:10px">
+    <div class="row-head">
+      <h2>Actividades MDF</h2>
+      <div class="tools">
+        <label class="small" for="sort">Ordenar</label>
+        <select id="sort">
+          <option value="cat">Catálogo</option>
+          <option value="roi">Mayor ROI</option>
+          <option value="be">Menos ventas para equilibrio</option>
+          <option value="inv">Menor inversión neta</option>
+        </select>
+        <button class="btn primary" id="copy" type="button">Copiar tabla para Excel</button>
+        <button class="btn" id="reset" type="button">Restablecer fabricante</button>
+      </div>
+    </div>
+    <div class="tablebox">
+      <table>
+        <thead>
+          <tr class="grp"><th class="act"></th><th colspan="4">Inversión</th><th colspan="2">Embudo</th><th colspan="3" style="color:var(--accent)">Punto de equilibrio</th><th colspan="4">Proyección</th></tr>
+          <tr>
+            <th class="act l">Actividad · incluir en plan</th>
+            <th>Costo externo</th><th>Costo interno</th><th>Reembolso MDF</th><th>Inversión neta</th>
+            <th>Leads</th><th>Conv. %</th>
+            <th>Ventas</th><th>Ingreso</th><th>Leads req.</th>
+            <th>Ventas esp.</th><th>Utilidad neta</th><th>ROI</th><th class="l">Estado</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="small" style="margin:0">Costo externo: lo que facturan proveedores (hotel, pauta, agencia) y es reembolsable con MDF. Costo interno: horas del equipo, viáticos y otros gastos que el fabricante no cubre.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Cómo se calcula</h2>
+    <div class="method" style="margin-top:12px">
+      <div><div class="formula">Inversión neta = (externo + interno) − reembolso MDF</div><p>Reembolso MDF = costo externo × % de reembolso. En "Sin reembolso" vale cero, para medir el riesgo de que rechacen la comprobación.</p></div>
+      <div><div class="formula">Ventas de equilibrio = inversión neta ÷ (ticket × margen)</div><p>Número de cierres para que la utilidad bruta pague la inversión neta. Se redondea hacia arriba.</p></div>
+      <div><div class="formula">Ingreso de equilibrio = inversión neta ÷ margen</div><p>Facturación mínima que debe generar la actividad.</p></div>
+      <div><div class="formula">Leads requeridos = ventas de equilibrio ÷ conversión</div><p>Si los leads esperados no alcanzan esta cifra, la actividad no se paga sola.</p></div>
+      <div><div class="formula">Utilidad neta = leads × conv × ticket × margen − inversión neta</div><p>ROI = utilidad neta ÷ inversión neta. Rentable ≥ 50 %, Ajustado entre 0 y 50 %, No llega &lt; 0.</p></div>
+      <div><div class="formula">Reembolso del plan ≤ fondo trimestral</div><p>En el resumen, el reembolso total se limita al fondo asignado. Lo que exceda corre por cuenta de la empresa.</p></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const VENDORS=[
+ {id:'hp',name:'HP Inc.',line:'PCs, impresión, periféricos',margin:8,ticket:180000,mdf:50,fund:300000},
+ {id:'hpe',name:'HPE',line:'Servidores, almacenamiento',margin:12,ticket:650000,mdf:50,fund:250000},
+ {id:'dell',name:'Dell Technologies',line:'Cómputo e infraestructura',margin:9,ticket:250000,mdf:50,fund:300000},
+ {id:'lenovo',name:'Lenovo',line:'PCs, servidores',margin:8,ticket:200000,mdf:50,fund:250000},
+ {id:'msft',name:'Microsoft',line:'Licenciamiento y nube',margin:12,ticket:150000,mdf:75,fund:400000},
+ {id:'cisco',name:'Cisco',line:'Redes y colaboración',margin:15,ticket:400000,mdf:50,fund:350000},
+ {id:'ftnt',name:'Fortinet',line:'Ciberseguridad',margin:20,ticket:300000,mdf:60,fund:200000},
+ {id:'apc',name:'Schneider / APC',line:'Energía y respaldo',margin:14,ticket:120000,mdf:50,fund:150000}
+];
+const ACTS=[
+ {id:'desayuno',cat:'Evento',name:'Desayuno ejecutivo',desc:'20–30 directores de TI en hotel, presentación conjunta con el fabricante.',ext:85000,int:15000,leads:25,conv:12,on:true,pop:'Lista de asistencia, fotos, facturas del hotel y agenda.'},
+ {id:'webinar',cat:'Digital',name:'Webinar técnico',desc:'Sesión en vivo de 60 min con ingeniero del fabricante y demo.',ext:18000,int:10000,leads:60,conv:4,on:true,pop:'Grabación, reporte de registros y asistentes.'},
+ {id:'pauta',cat:'Digital',name:'Pauta digital 30 días',desc:'LinkedIn Ads y Google Ads segmentados a cuentas objetivo, con landing.',ext:60000,int:8000,leads:80,conv:3,on:true,pop:'Capturas de anuncios, reporte de plataforma, facturas.'},
+ {id:'email',cat:'Digital',name:'Email marketing y nurturing',desc:'Secuencia de 3 envíos a base propia con oferta del fabricante.',ext:12000,int:6000,leads:30,conv:3,on:false,pop:'Piezas enviadas y métricas de apertura/clics.'},
+ {id:'bdr',cat:'Generación de demanda',name:'Telemarketing / citas BDR',desc:'Un mes de agente dedicado a agendar citas calificadas.',ext:70000,int:10000,leads:40,conv:10,on:true,pop:'Base llamada, guion, reporte de citas agendadas.'},
+ {id:'demo',cat:'Evento',name:'Demo day en showroom',desc:'Jornada de demostraciones en sitio con equipo real del fabricante.',ext:45000,int:20000,leads:15,conv:20,on:true,pop:'Fotos, lista de asistentes, encuesta de salida.'},
+ {id:'taller',cat:'Habilitación',name:'Taller práctico para clientes',desc:'Capacitación hands-on de medio día para equipos técnicos del cliente.',ext:35000,int:15000,leads:20,conv:15,on:true,pop:'Temario, lista firmada, constancias emitidas.'},
+ {id:'expo',cat:'Evento',name:'Stand en expo sectorial',desc:'Stand de 3×3 m con co-branding, escaneo de gafetes.',ext:220000,int:40000,leads:120,conv:4,on:false,pop:'Contrato del espacio, fotos del stand, base de leads.'},
+ {id:'roadshow',cat:'Evento',name:'Roadshow regional (3 ciudades)',desc:'Gira de eventos en tres plazas con cuentas locales.',ext:280000,int:45000,leads:90,conv:8,on:false,pop:'Facturas por sede, asistencias y fotos por ciudad.'},
+ {id:'vip',cat:'Relacionamiento',name:'Experiencia VIP',desc:'Golf, cata o evento exclusivo para 10–15 cuentas clave.',ext:150000,int:15000,leads:12,conv:25,on:false,pop:'Lista de invitados, fotos, facturas del proveedor.'},
+ {id:'caso',cat:'Contenido',name:'Caso de éxito en video',desc:'Producción de video de 2–3 min con un cliente y la solución.',ext:55000,int:8000,leads:10,conv:10,on:false,pop:'Video final, carta de autorización del cliente.'},
+ {id:'spiff',cat:'Incentivo',name:'Incentivo a vendedores (SPIFF)',desc:'Bono por oportunidad registrada y cerrada del fabricante.',ext:50000,int:2000,leads:20,conv:30,on:false,pop:'Reporte de deal registration y nómina de bonos.'}
+];
+const KEY='mdf-catalogo-v1';
+let st={vendor:'hp',scenario:'mdf',sort:'cat',ov:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ov)st=Object.assign(st,s);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+
+const money=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+const n1=new Intl.NumberFormat('es-MX',{maximumFractionDigits:1});
+const n0=new Intl.NumberFormat('es-MX',{maximumFractionDigits:0});
+const M=v=>isFinite(v)?money.format(v):'—';
+const $=id=>document.getElementById(id);
+const vendor=()=>VENDORS.find(v=>v.id===st.vendor)||VENDORS[0];
+function ov(){return st.ov[st.vendor]||(st.ov[st.vendor]={p:{},a:{}});}
+function P(k){const o=ov().p[k];return o!=null?o:vendor()[k];}
+function A(a,k){const o=(ov().a[a.id]||{})[k];return o!=null?o:a[k];}
+function setA(a,k,v){const o=ov();(o.a[a.id]||(o.a[a.id]={}))[k]=v;save();}
+
+function calc(a){
+  const margin=P('margin')/100,ticket=P('ticket'),mdf=P('mdf')/100;
+  const ext=+A(a,'ext')||0,int=+A(a,'int')||0,leads=+A(a,'leads')||0,conv=(+A(a,'conv')||0)/100;
+  const total=ext+int,reemb=st.scenario==='mdf'?ext*mdf:0,inv=total-reemb,upv=ticket*margin;
+  const beSales=inv<=0?0:(upv>0?Math.ceil(inv/upv):Infinity);
+  const beRev=inv<=0?0:(margin>0?inv/margin:Infinity);
+  const beLeads=beSales===0?0:(conv>0?Math.ceil(beSales/conv):Infinity);
+  const expSales=leads*conv,util=expSales*upv-inv;
+  const roi=inv>0?util/inv:Infinity;
+  let status=['good','Rentable'];
+  if(inv<=0)status=['good','Cubierta por MDF'];else if(roi<0)status=['bad','No llega'];else if(roi<.5)status=['warn','Ajustado'];
+  return{ext,int,total,reemb,inv,upv,beSales,beRev,beLeads,leads,expSales,util,roi,status};
+}
+
+function renderVendors(){
+  $('vendors').innerHTML=VENDORS.map(v=>`<button type="button" data-v="${v.id}" aria-pressed="${v.id===st.vendor}">${v.name}<small>${v.line}</small></button>`).join('');
+}
+function renderParams(){['margin','ticket','mdf','fund'].forEach(k=>$('p-'+k).value=P(k));
+  document.querySelectorAll('#scenario button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.scenario));
+  $('sort').value=st.sort;}
+
+function ordered(){
+  const list=ACTS.slice();
+  if(st.sort==='roi')list.sort((x,y)=>calc(y).roi-calc(x).roi);
+  if(st.sort==='be')list.sort((x,y)=>calc(x).beSales-calc(y).beSales);
+  if(st.sort==='inv')list.sort((x,y)=>calc(x).inv-calc(y).inv);
+  return list;
+}
+function renderRows(){
+  $('rows').innerHTML=ordered().map(a=>`
+  <tr id="r-${a.id}">
+    <td class="act"><label><input type="checkbox" id="on-${a.id}" data-a="${a.id}" data-k="on" ${A(a,'on')?'checked':''}>
+      <span><span class="cat">${a.cat}</span><div class="name">${a.name}</div><div class="desc">${a.desc}</div><div class="pop">Comprobación: ${a.pop}</div></span></label></td>
+    <td><input type="number" id="ext-${a.id}" data-a="${a.id}" data-k="ext" step="1000" min="0" value="${A(a,'ext')}" aria-label="Costo externo ${a.name}"></td>
+    <td><input type="number" id="int-${a.id}" data-a="${a.id}" data-k="int" step="1000" min="0" value="${A(a,'int')}" aria-label="Costo interno ${a.name}"></td>
+    <td class="num" data-o="reemb"></td><td class="num" data-o="inv"></td>
+    <td><input class="sm" type="number" id="leads-${a.id}" data-a="${a.id}" data-k="leads" step="1" min="0" value="${A(a,'leads')}" aria-label="Leads ${a.name}"></td>
+    <td><input class="sm" type="number" id="conv-${a.id}" data-a="${a.id}" data-k="conv" step="0.5" min="0" max="100" value="${A(a,'conv')}" aria-label="Conversión ${a.name}"></td>
+    <td class="num be" data-o="beSales"></td><td class="num be" data-o="beRev"></td><td class="num be" data-o="beLeads"></td>
+    <td class="num" data-o="expSales"></td><td class="num" data-o="util"></td><td class="num" data-o="roi"></td><td class="l" data-o="status"></td>
+  </tr>`).join('');
+  ACTS.forEach(updateRow);
+}
+function updateRow(a){
+  const tr=$('r-'+a.id);if(!tr)return;const c=calc(a);
+  tr.classList.toggle('off',!A(a,'on'));
+  const set=(k,h)=>tr.querySelector(`[data-o="${k}"]`).innerHTML=h;
+  set('reemb',M(c.reemb));set('inv',M(c.inv));
+  set('beSales',isFinite(c.beSales)?n0.format(c.beSales):'—');
+  set('beRev',M(c.beRev));
+  set('beLeads',isFinite(c.beLeads)?n0.format(c.beLeads)+(c.beLeads>c.leads?'<span class="sub neg">faltan '+n0.format(c.beLeads-c.leads)+'</span>':''):'—');
+  set('expSales',n1.format(c.expSales));
+  set('util',`<span class="${c.util>=0?'pos':'neg'}">${M(c.util)}</span>`);
+  set('roi',isFinite(c.roi)?`<span class="${c.roi>=0?'pos':'neg'}">${n0.format(c.roi*100)} %</span>`:'∞');
+  set('status',`<span class="pill ${c.status[0]}">${c.status[1]}</span>`);
+}
+function renderSummary(){
+  const on=ACTS.filter(a=>A(a,'on')),cs=on.map(calc);
+  const sum=k=>cs.reduce((s,c)=>s+c[k],0);
+  const total=sum('total'),reembRaw=sum('reemb'),fund=+P('fund')||0;
+  const reemb=st.scenario==='mdf'?Math.min(reembRaw,fund):0,inv=total-reemb;
+  const margin=P('margin')/100,upv=P('ticket')*margin;
+  const beSales=inv<=0?0:(upv>0?Math.ceil(inv/upv):Infinity),beRev=inv<=0?0:inv/margin;
+  const expSales=sum('expSales'),util=expSales*upv-inv,roi=inv>0?util/inv:Infinity;
+  $('sum-title').textContent='Plan seleccionado · '+vendor().name;
+  $('sum-count').textContent=on.length+' de '+ACTS.length+' actividades incluidas';
+  const k=(lbl,val,sub,hl)=>`<div class="kpi${hl?' hl':''}"><span class="k">${lbl}</span><span class="v">${val}</span><span class="s">${sub}</span></div>`;
+  $('kpis').innerHTML=
+    k('Costo total',M(total),'externo + interno')+
+    k('Reembolso MDF',M(reemb),st.scenario==='mdf'?('uso del fondo: '+(fund>0?n0.format(reembRaw/fund*100):'—')+' %'):'escenario sin reembolso')+
+    k('Inversión neta',M(inv),'lo que pone la empresa')+
+    k('Equilibrio',isFinite(beSales)?n0.format(beSales)+' ventas':'—',M(beRev)+' de ingreso',true)+
+    k('Ventas esperadas',n1.format(expSales),M(expSales*P('ticket'))+' de ingreso')+
+    k('Utilidad neta',`<span class="${util>=0?'pos':'neg'}">${M(util)}</span>`,'ROI '+(isFinite(roi)?n0.format(roi*100)+' %':'∞'));
+  const al=$('fund-alert');
+  if(st.scenario==='mdf'&&reembRaw>fund){al.hidden=false;al.textContent=`El plan pide ${M(reembRaw)} de reembolso y el fondo asignado es ${M(fund)}. La diferencia de ${M(reembRaw-fund)} corre por cuenta de la empresa: quita actividades o negocia más fondo.`;}
+  else al.hidden=true;
+}
+function renderAll(){renderVendors();renderParams();renderRows();renderSummary();}
+
+$('vendors').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;st.vendor=b.dataset.v;save();renderAll();});
+['margin','ticket','mdf','fund'].forEach(k=>$('p-'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);ov().p[k]=isNaN(v)?0:v;save();ACTS.forEach(updateRow);renderSummary();}));
+$('scenario').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;st.scenario=b.dataset.s;save();renderParams();ACTS.forEach(updateRow);renderSummary();});
+$('sort').addEventListener('change',e=>{st.sort=e.target.value;save();renderRows();});
+$('rows').addEventListener('input',e=>{const t=e.target,a=ACTS.find(x=>x.id===t.dataset.a);if(!a)return;
+  const v=t.type==='checkbox'?t.checked:(isNaN(parseFloat(t.value))?0:parseFloat(t.value));setA(a,t.dataset.k,v);updateRow(a);renderSummary();});
+$('reset').addEventListener('click',()=>{delete st.ov[st.vendor];save();renderAll();toast('Supuestos de '+vendor().name+' restablecidos');});
+$('copy').addEventListener('click',()=>{
+  const h=['Fabricante','Actividad','Categoría','Incluida','Costo externo','Costo interno','Reembolso MDF','Inversión neta','Leads','Conversión %','Ventas equilibrio','Ingreso equilibrio','Leads requeridos','Ventas esperadas','Utilidad neta','ROI %','Estado','Comprobación'];
+  const r=ordered().map(a=>{const c=calc(a);return[vendor().name,a.name,a.cat,A(a,'on')?'Sí':'No',c.ext,c.int,Math.round(c.reemb),Math.round(c.inv),c.leads,A(a,'conv'),isFinite(c.beSales)?c.beSales:'',isFinite(c.beRev)?Math.round(c.beRev):'',isFinite(c.beLeads)?c.beLeads:'',c.expSales.toFixed(1),Math.round(c.util),isFinite(c.roi)?Math.round(c.roi*100):'',c.status[1],a.pop].join('\t');});
+  const txt=[h.join('\t')].concat(r).join('\n');
+  const done=()=>toast('Tabla copiada. Pégala en Excel.');
+  try{navigator.clipboard.writeText(txt).then(done,()=>fallback(txt));}catch(e){fallback(txt);}
+});
+function fallback(txt){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();toast(ok?'Tabla copiada. Pégala en Excel.':'No se pudo copiar en esta vista.');}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600);}
+renderAll();
+</script>
